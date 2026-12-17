@@ -67,7 +67,7 @@ export default function Stats() {
     n === 0 ? 'bg-slate-900/10 dark:bg-white/10' : n < 10 ? 'bg-emerald-200 dark:bg-emerald-900' : n < 25 ? 'bg-emerald-400 dark:bg-emerald-700' : 'bg-emerald-600 dark:bg-emerald-500'
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageTitle>Thống kê</PageTitle>
 
       <div className="grid grid-cols-2 gap-3">
@@ -110,11 +110,11 @@ export default function Stats() {
 
       <Panel>
         <h2 className="font-bold">Lịch ôn 7 ngày tới</h2>
-        <div className="relative mt-4 flex h-32 items-end gap-2">
+        <div className="relative mt-3 flex h-28 items-end gap-2">
           {forecast.map((f, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-1">
               <span className="text-xs font-semibold">{f.n || ''}</span>
-              <div className="w-full rounded-t-lg bg-gradient-to-t from-sky-500 to-indigo-400" style={{ height: `${(f.n / maxF) * 88}px`, minHeight: f.n ? 4 : 0 }} />
+              <div className="w-full rounded-t-lg bg-gradient-to-t from-sky-500 to-indigo-400" style={{ height: `${(f.n / maxF) * 72}px`, minHeight: f.n ? 4 : 0 }} />
               <span className="text-xs text-slate-500">{i === 0 ? 'Nay' : WEEKDAYS[f.day.getDay()]}</span>
             </div>
           ))}

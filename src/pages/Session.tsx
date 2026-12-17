@@ -174,7 +174,7 @@ export default function Session() {
 
   const locked = !!feedback
   return (
-    <Shell onClose={() => navigate('/')} progress={plan.totalUnits ? doneUnits / plan.totalUnits : 0}>
+    <Shell onClose={() => navigate('/')} progress={plan.totalUnits ? doneUnits / plan.totalUnits : 0} sheet={!!feedback}>
       <div key={item.key} className="flex flex-1 flex-col">
         {item.ex === 'learn' ? (
           <LearnStep id={item.id} onDone={() => advance(null)} />
@@ -189,10 +189,11 @@ export default function Session() {
   )
 }
 
-function Shell({ children, onClose, progress }: { children: ReactNode; onClose: () => void; progress?: number }) {
+/** sheet: đang hiện bảng phản hồi ở đáy, chừa chỗ để vẫn cuộn xem được phần bị che (bình thường không chừa, để khỏi phải cuộn) */
+function Shell({ children, onClose, progress, sheet = false }: { children: ReactNode; onClose: () => void; progress?: number; sheet?: boolean }) {
   return (
-    <div className="pt-safe mx-auto flex min-h-dvh max-w-lg flex-col px-4 pb-48">
-      <div className="sticky top-0 z-10 flex items-center gap-3 py-4">
+    <div className={`mx-auto flex min-h-app max-w-lg flex-col px-4 ${sheet ? 'pb-60' : 'pb-safe-3'}`}>
+      <div className="pt-safe-3 sticky top-0 z-10 flex items-center gap-3 pb-3">
         <GlassButton tint={0} aria-label="Thoát" icon={<X />} className="w-10 !px-0" onClick={onClose} />
         {progress !== undefined && <ProgressBar value={progress} className="h-3 flex-1" color="bg-gradient-to-r from-emerald-400 to-emerald-500" />}
       </div>
@@ -250,11 +251,11 @@ function SummaryScreen({ s, onHome, onMore }: { s: Summary; onHome: () => void; 
     { icon: Flame, label: 'Chuỗi ngày', value: streak, color: 'text-orange-500' },
   ]
   return (
-    <div className="animate-pop pt-safe mx-auto flex min-h-dvh max-w-lg flex-col items-center px-5 py-10 text-center">
-      <div className="text-7xl">🎉</div>
-      <h1 className="mt-4 text-3xl font-extrabold">Hoàn thành!</h1>
+    <div className="animate-pop pt-safe-8 pb-safe-4 mx-auto flex min-h-app max-w-lg flex-col items-center px-5 text-center">
+      <div className="text-6xl">🎉</div>
+      <h1 className="mt-3 text-3xl font-extrabold">Hoàn thành!</h1>
       <p className="mt-1 text-slate-600 dark:text-slate-400">{did ? `Bạn đã ${did}. Làm tốt lắm!` : 'Làm tốt lắm!'}</p>
-      <div className="mt-8 grid w-full grid-cols-2 gap-3">
+      <div className="mt-6 grid w-full grid-cols-2 gap-3">
         {stats.map(({ icon: Icon, label, value, color }) => (
           <GlassCard key={label} className="rounded-3xl p-4">
             <Icon className={`mx-auto size-6 ${color}`} />
@@ -264,7 +265,7 @@ function SummaryScreen({ s, onHome, onMore }: { s: Summary; onHome: () => void; 
         ))}
       </div>
       <div className="flex-1" />
-      <div className="mt-10 flex w-full flex-col gap-3">
+      <div className="mt-6 flex w-full flex-col gap-3">
         <GlassButton tint={0} size="lg" className="w-full" onClick={onHome}>
           Về trang chủ
         </GlassButton>

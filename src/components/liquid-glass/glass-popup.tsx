@@ -924,7 +924,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           const aged = now - page.at > 120
           const carried = rides && page.scrolled
           page.scrolled = false
-          const again = !!page.ctx && (page.stale || (key !== page.key && !rides) || (!moving && aged && !carried))
+          const again = !!page.ctx && (page.stale || recoloured || (key !== page.key && !rides) || (!moving && aged && !carried))
           clearTimeout(page.timer)
           page.timer = 0
           if (carried && aged && !again && !moving) {
@@ -1451,7 +1451,9 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     el.addEventListener('pointercancel', onUp)
     el.addEventListener('pointerenter', onEnter)
     el.addEventListener('pointerleave', onLeave)
-    const io = new IntersectionObserver(([entry]) => {
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1]
+      if (!entry) return
       view.visible = entry.isIntersecting
       dirty()
     })
@@ -1629,7 +1631,9 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     mo.observe(el, { attributes: true, attributeOldValue: true, attributeFilter: ['data-open', 'data-closed', 'data-ending-style', 'data-side', 'style'] })
     const ro = new ResizeObserver(dirty)
     ro.observe(el)
-    const io = new IntersectionObserver(([entry]) => {
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1]
+      if (!entry) return
       view.visible = entry.isIntersecting
       dirty()
     })

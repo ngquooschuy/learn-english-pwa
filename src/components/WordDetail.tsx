@@ -50,7 +50,8 @@ export function WordHeader({ id, big = false }: { id: string; big?: boolean }) {
   const w = useIndex().words[id]
   return (
     <div className="flex flex-col items-center text-center">
-      <WordImage src={w.img} alt={w.w} className={big ? 'mb-4 h-48 w-full' : 'mb-3 h-36 w-full'} />
+      {/* Ảnh co theo chiều cao màn hình để thẻ từ mới vừa một màn, không phải cuộn */}
+      <WordImage src={w.img} alt={w.w} className={big ? 'mb-3 h-[clamp(7rem,22dvh,11rem)] w-full' : 'mb-3 h-36 w-full'} />
       <div className="flex items-center gap-3">
         <h2 className={`${big ? 'text-4xl' : 'text-3xl'} font-extrabold tracking-tight`}>{w.w}</h2>
         <SpeakButton text={w.w} />

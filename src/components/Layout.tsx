@@ -28,8 +28,9 @@ export default function Layout() {
   }, [pathname])
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
-      <main className="pt-safe flex-1 px-4 pt-6 pb-32">
+    <div className="mx-auto flex min-h-app max-w-lg flex-col">
+      {/* Chừa vùng an toàn phía trên (Dynamic Island) và phía dưới vừa đủ cho thanh điều hướng nổi */}
+      <main className="pt-safe-4 flex-1 px-4 pb-[calc(max(env(safe-area-inset-bottom),0.75rem)+5.25rem)]">
         <Outlet />
       </main>
       {/* Thanh điều hướng nổi: GlassTabs, ống kính trượt sang tab được chọn.

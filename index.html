@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#eef2ff" />
+    <!-- PWA trên iPhone: nội dung tràn lên dưới tai thỏ / Dynamic Island (không còn dải trống phía trên).
+         Vùng an toàn được chừa bằng env(safe-area-inset-*) trong CSS. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Từ vựng" />
     <script>
       // Áp giao diện đã lưu trước khi trang vẽ, để không bị nháy sáng khi mở ở chế độ tối. Mặc định: sáng.
       try {
@@ -11,6 +17,11 @@
         if (saved && saved.state && saved.state.settings && saved.state.settings.theme === 'dark') {
           document.documentElement.classList.add('dark')
           document.querySelector('meta[name="theme-color"]').setAttribute('content', '#020617')
+        }
+      } catch (e) {}
+      try {
+        if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+          document.documentElement.classList.add('standalone')
         }
       } catch (e) {}
     </script>

@@ -15,7 +15,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
   render() {
     if (!this.state.error) return this.props.children
     return (
-      <div className="mx-auto flex min-h-dvh max-w-lg flex-col items-center justify-center px-6 text-center">
+      <div className="mx-auto flex min-h-app max-w-lg flex-col items-center justify-center px-6 text-center">
         <p className="text-5xl">😵</p>
         <h1 className="mt-4 text-xl font-extrabold">Ứng dụng gặp lỗi</h1>
         <p className="mt-2 text-sm text-slate-500">Tiến độ học của bạn vẫn được giữ nguyên. Hãy tải lại trang.</p>

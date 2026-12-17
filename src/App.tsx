@@ -47,7 +47,7 @@ function Routed() {
 
 function Splash() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 text-slate-500">
+    <div className="flex min-h-app flex-col items-center justify-center gap-4 text-slate-500">
       <img src="logo.svg" alt="" className="size-16 animate-pulse rounded-2xl" />
       <p>Đang tải từ vựng…</p>
     </div>
@@ -59,7 +59,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       {/* Khung bọc relative: nền gradient nằm absolute bên trong (xem Backdrop), cao bằng toàn bộ nội dung */}
-      <div className="relative isolate min-h-dvh">
+      <div className="relative isolate min-h-app">
         <Backdrop />
         <Suspense fallback={<Splash />}>
           <Routed />

@@ -490,13 +490,15 @@ async function createRuntime() {
     views.forEach((v) => (v.dirty = true))
     wake()
   }
-  new MutationObserver(themeChanged).observe(document.documentElement, {
+  const moTheme1 = new MutationObserver(themeChanged)
+  moTheme1.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme'],
     subtree: true,
   })
   // class="dark" is only watched on <html> (a subtree class watch would fire on every re-render).
-  new MutationObserver(themeChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  const moTheme2 = new MutationObserver(themeChanged)
+  moTheme2.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
   function resizeLayers(v: View, spec: GlassViewSpec) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -866,13 +868,32 @@ async function createRuntime() {
         },
       }
     },
+    flush() {
+      moTheme1.takeRecords()
+      moTheme2.takeRecords()
+      for (const v of views) {
+        v.dirty = true
+        if (!v.canvas.isConnected) continue
+        const r = v.canvas.getBoundingClientRect()
+        if (r.width <= 0 || r.height <= 0) continue
+        v.visible = r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth
+        v.dirty = false
+        render(v, true)
+      }
+    },
   }
 }
 
 let runtime: ReturnType<typeof createRuntime> | null = null
+let resolvedRuntime: Awaited<ReturnType<typeof createRuntime>> | null = null
 
 /** Lazily creates the shared renderer (client only). */
 export function getGlassRuntime() {
-  runtime ??= createRuntime()
+  runtime ??= createRuntime().then((r) => (resolvedRuntime = r))
   return runtime
+}
+
+/** Synchronously re-render visible control views if the runtime has been created. */
+export function flushGlassRuntime() {
+  resolvedRuntime?.flush()
 }

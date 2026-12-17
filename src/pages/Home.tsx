@@ -53,7 +53,7 @@ export default function Home() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <header className="flex items-center justify-between">
         <div>
           <p className="text-sm text-slate-600 dark:text-slate-400">{greet} 👋</p>
@@ -71,36 +71,28 @@ export default function Home() {
         </div>
       </header>
 
-      <Panel className="flex flex-col items-center !p-5 text-center">
-        <Ring value={goal ? doneToday / goal : finished ? 1 : 0} size={150} stroke={14}>
+      {/* Ring và số liệu nằm ngang hàng để trang chủ vừa một màn hình điện thoại */}
+      <Panel className="!p-4">
+        <div className="flex items-center gap-5">
+          <Ring value={goal ? doneToday / goal : finished ? 1 : 0} size={116} stroke={12}>
+            {finished ? (
+              <PartyPopper className="size-10 text-emerald-500" />
+            ) : (
+              <>
+                <span className="text-3xl font-extrabold">{remaining}</span>
+                <span className="text-[11px] text-slate-500">từ hôm nay</span>
+              </>
+            )}
+          </Ring>
           {finished ? (
-            <PartyPopper className="size-12 text-emerald-500" />
+            <div className="min-w-0 flex-1">
+              <p className="text-lg font-bold">Xong mục tiêu hôm nay!</p>
+              <p className="text-sm text-slate-500">
+                Đã học {today.learned} từ mới và ôn {today.reviewed} từ. Mai quay lại nhé!
+              </p>
+            </div>
           ) : (
-            <>
-              <span className="text-4xl font-extrabold">{remaining}</span>
-              <span className="text-xs text-slate-500">từ hôm nay</span>
-            </>
-          )}
-        </Ring>
-        {finished ? (
-          <>
-            <p className="mt-4 text-lg font-bold">Xong mục tiêu hôm nay!</p>
-            <p className="text-sm text-slate-500">
-              Đã học {today.learned} từ mới và ôn {today.reviewed} từ. Mai quay lại nhé!
-            </p>
-            <GlassButton tint={0}
-              size="lg"
-              className="mt-5 w-full"
-              icon={<Plus />}
-              iconPosition="start"
-              onClick={(e) => start(e.currentTarget, '/session?extra=5')}
-            >
-              Học thêm 5 từ mới
-            </GlassButton>
-          </>
-        ) : (
-          <>
-            <div className="mt-4 flex gap-6 text-sm">
+            <div className="flex flex-1 justify-around text-center text-sm">
               <div>
                 <p className="text-2xl font-extrabold text-sky-600 dark:text-sky-400">{reviewsLeft}</p>
                 <p className="text-slate-500">cần ôn</p>
@@ -111,9 +103,23 @@ export default function Home() {
                 <p className="text-slate-500">từ mới</p>
               </div>
             </div>
+          )}
+        </div>
+        {finished ? (
+          <GlassButton tint={0}
+            size="lg"
+            className="mt-4 w-full"
+            icon={<Plus />}
+            iconPosition="start"
+            onClick={(e) => start(e.currentTarget, '/session?extra=5')}
+          >
+            Học thêm 5 từ mới
+          </GlassButton>
+        ) : (
+          <>
             <GlassButton tint={0}
               size="lg"
-              className="mt-5 w-full"
+              className="mt-4 w-full"
               icon={<Play />}
               iconPosition="start"
               disabled={remaining === 0}
@@ -121,12 +127,12 @@ export default function Home() {
             >
               {doneToday > 0 ? 'Học tiếp' : 'Bắt đầu học'}
             </GlassButton>
-            {remaining === 0 && <p className="mt-3 text-sm text-slate-500">Bạn đã học hết từ vựng. Hãy quay lại khi có từ cần ôn.</p>}
+            {remaining === 0 && <p className="mt-3 text-center text-sm text-slate-500">Bạn đã học hết từ vựng. Hãy quay lại khi có từ cần ôn.</p>}
           </>
         )}
       </Panel>
 
-      <Panel>
+      <Panel className="!py-3">
         <div className="flex justify-between">
           {Array.from({ length: 7 }, (_, i) => addDays(new Date(), i - 6)).map((d) => {
             const k = dayKey(d)
@@ -136,7 +142,7 @@ export default function Home() {
               <div key={k} className="flex flex-col items-center gap-1.5">
                 <span className={`text-xs ${isToday ? 'font-bold' : 'text-slate-500'}`}>{WEEKDAYS[d.getDay()]}</span>
                 <div
-                  className={`flex size-9 items-center justify-center rounded-full ${
+                  className={`flex size-8 items-center justify-center rounded-full ${
                     on
                       ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white'
                       : isToday
@@ -163,7 +169,7 @@ export default function Home() {
               </div>
               <ChevronRight className="size-5 text-slate-400" />
             </div>
-            <ProgressBar value={currentIds.length ? currentDone / currentIds.length : 0} className="mt-3" />
+            <ProgressBar value={currentIds.length ? currentDone / currentIds.length : 0} className="mt-2" />
             <p className="mt-1.5 text-xs text-slate-500">
               {currentDone}/{currentIds.length} từ
             </p>
@@ -173,11 +179,11 @@ export default function Home() {
 
       {/* GlassCard: thẻ nhỏ đặt thẳng trên nền gradient, viền kính khúc xạ màu phía sau */}
       <div className="grid grid-cols-2 gap-3">
-        <GlassCard className="rounded-3xl p-4">
+        <GlassCard className="rounded-3xl px-4 py-3">
           <p className="text-2xl font-extrabold">{learnedTotal}</p>
           <p className="text-sm opacity-70">từ đã học</p>
         </GlassCard>
-        <GlassCard className="rounded-3xl p-4">
+        <GlassCard className="rounded-3xl px-4 py-3">
           <p className="flex items-center gap-1.5 text-2xl font-extrabold">
             {matureTotal} <Trophy className="size-5 text-amber-500" />
           </p>

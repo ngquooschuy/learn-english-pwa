@@ -20,11 +20,27 @@
   100% { transform: translateY(0); }
 }
 
+/* Trình duyệt thường dùng 100dvh để ôm theo thanh địa chỉ;
+   PWA cài ra màn hình chính iOS (black-translucent + viewport-fit=cover) bị lỗi WebKit tính 100dvh hụt đúng chiều cao vùng tai thỏ (~59pt),
+   khiến nền gradient bị cắt ngang ở đáy -> chuyển sang 100vh khi ở chế độ standalone. */
+:root {
+  --app-h: 100dvh;
+}
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  :root {
+    --app-h: 100vh;
+  }
+}
+html.standalone {
+  --app-h: 100vh;
+}
+
 html,
 body {
   /* Canvas của kính (vd. GlassInput rộng hơn ô nhập 44px mỗi bên, chừa chỗ cho giọt nước và hiệu ứng rung)
      có thể thò ra mép phải màn hình; nếu không cắt, điện thoại sẽ thu nhỏ trang cho vừa. */
   overflow-x: clip;
+  min-height: var(--app-h);
 }
 html {
   -webkit-tap-highlight-color: transparent;
@@ -37,9 +53,18 @@ body {
   @apply bg-indigo-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
   overscroll-behavior-y: none;
 }
-.pb-safe {
+/* Vùng an toàn (tai thỏ, Dynamic Island, thanh Home). Khai báo bằng @utility để nằm cùng lớp với các tiện ích
+   Tailwind khác: trước đây .pt-safe viết ngoài lớp nên đè mất pt-6 đi kèm.
+   pt-safe-4 = vùng an toàn phía trên + 1rem; pb-safe-4 = vùng an toàn phía dưới + 1rem. */
+@utility pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
 }
-.pt-safe {
-  padding-top: env(safe-area-inset-top);
+@utility pt-safe-* {
+  padding-top: calc(env(safe-area-inset-top, 0px) + --spacing(--value(integer)));
+}
+@utility pb-safe-* {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + --spacing(--value(integer)));
+}
+@utility min-h-app {
+  min-height: var(--app-h);
 }

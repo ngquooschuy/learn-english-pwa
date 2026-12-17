@@ -135,7 +135,7 @@ export default function Settings() {
         <h2 className="font-bold">Sao lưu tiến độ</h2>
         <p className="mt-1 mb-4 text-sm text-slate-500">Tiến độ chỉ lưu trên thiết bị này. Hãy sao lưu để chuyển sang máy khác.</p>
         {/* Hai hành động liên quan -> một GlassButtonGroup, chung một khối kính */}
-        <GlassButtonGroup aria-label="Sao lưu" className="w-full">
+        <GlassButtonGroup material="clear" tint={0} aria-label="Sao lưu" className="w-full">
           <GlassButtonGroupItem className="flex-1" onClick={doExport}>
             <Download /> Xuất file
           </GlassButtonGroupItem>

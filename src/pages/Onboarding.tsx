@@ -23,7 +23,7 @@ export default function Onboarding() {
   const per = PER_DAY.find((p) => p.n === perDay)!
 
   return (
-    <div className="pt-safe mx-auto flex min-h-dvh max-w-lg flex-col px-5 py-8">
+    <div className="pt-safe-6 pb-safe-4 mx-auto flex min-h-app max-w-lg flex-col px-5">
       <div className="mb-6 flex gap-1.5">
         {[0, 1, 2].map((i) => (
           <div key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? 'bg-indigo-500' : 'bg-slate-900/10 dark:bg-white/10'}`} />
@@ -32,12 +32,12 @@ export default function Onboarding() {
 
       {step === 0 && (
         <div className="animate-pop flex flex-1 flex-col">
-          <img src="logo.svg" alt="" className="mb-6 size-20 rounded-3xl shadow-lg shadow-indigo-500/30" />
+          <img src="logo.svg" alt="" className="mb-5 size-16 rounded-3xl shadow-lg shadow-indigo-500/30" />
           <h1 className="text-[32px] leading-tight font-extrabold tracking-tight">Học từ vựng tiếng Anh, mỗi ngày một chút</h1>
           <p className="mt-3 text-slate-600 dark:text-slate-400">
             {Object.keys(index.words).length.toLocaleString('vi-VN')} từ, {index.groups.reduce((n, x) => n + x.topics.length, 0)} chủ đề. Cách học dựa trên nghiên cứu:
           </p>
-          <Panel className="mt-6 space-y-4">
+          <Panel className="mt-5 space-y-4">
             {[
               { icon: Brain, t: 'Ôn đúng lúc sắp quên', d: 'Thuật toán FSRS hẹn giờ ôn cho từng từ: nhớ lâu mà không phải ôn nhiều.' },
               { icon: Keyboard, t: 'Tự nhớ lại, không chỉ lật thẻ', d: 'Từ chọn đáp án, nghe, đến tự gõ lại từ và điền từ vào câu.' },
@@ -55,7 +55,7 @@ export default function Onboarding() {
             ))}
           </Panel>
           <div className="flex-1" />
-          <GlassButton tint={0} size="lg" className="mt-8 w-full" icon={<ArrowRight />} onClick={() => setStep(1)}>
+          <GlassButton tint={0} size="lg" className="mt-6 w-full" icon={<ArrowRight />} onClick={() => setStep(1)}>
             Bắt đầu
           </GlassButton>
         </div>
@@ -114,7 +114,7 @@ export default function Onboarding() {
             <p className="text-sm text-slate-600 dark:text-slate-400">{per.note}</p>
           </Panel>
           <div className="flex-1" />
-          <div className="mt-8 flex gap-3">
+          <div className="mt-6 flex gap-3">
             <GlassButton tint={0} size="lg" aria-label="Quay lại" icon={<ArrowLeft />} className="w-12 !px-0" onClick={() => setStep(1)} />
             <GlassButton tint={0}
               size="lg"

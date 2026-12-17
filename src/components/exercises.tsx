@@ -25,8 +25,8 @@ function useSay() {
 
 function Prompt({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="mb-6">
-      <p className="mb-3 text-xs font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">{label}</p>
+    <div className="mb-5">
+      <p className="mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">{label}</p>
       {children}
     </div>
   )
@@ -70,22 +70,22 @@ export function LearnStep({ id, onDone }: { id: string; onDone: () => void }) {
   }, [id])
   return (
     <div className="animate-pop flex flex-1 flex-col">
-      <Panel className="!p-5">
+      <Panel className="!p-4">
         {/* GlassBadge: chỉ chứa một từ ngắn, chữ chạy qua tấm kính. Không đặt kính đè lên ảnh:
             ảnh ở storage.googleapis.com không cho phép CORS nên engine kính không đọc được để khúc xạ. */}
-        <div className="mb-3 flex items-center gap-2">
+        <div className="mb-2 flex items-center gap-2">
           <GlassBadge>Mới</GlassBadge>
           <span className="text-xs font-semibold text-slate-500">Từ mới</span>
         </div>
         <WordHeader id={id} big />
         {w.c?.[0] && (
-          <div className="mt-5 rounded-2xl bg-indigo-500/5 p-4 dark:bg-white/5">
+          <div className="mt-4 rounded-2xl bg-indigo-500/5 p-3 dark:bg-white/5">
             <ClozeSentence c={w.c[0]} />
           </div>
         )}
         <button
           onClick={() => setMore((v) => !v)}
-          className="mx-auto mt-4 flex items-center gap-1 text-sm font-semibold text-indigo-600 dark:text-indigo-300"
+          className="mx-auto mt-3 flex items-center gap-1 text-sm font-semibold text-indigo-600 dark:text-indigo-300"
         >
           {more ? 'Ẩn bớt' : 'Xem thêm ví dụ, hội thoại'}
           <ChevronDown className={`size-4 transition ${more ? 'rotate-180' : ''}`} />
@@ -97,7 +97,7 @@ export function LearnStep({ id, onDone }: { id: string; onDone: () => void }) {
         )}
       </Panel>
       <div className="flex-1" />
-      <GlassButton tint={0} size="lg" className="sticky bottom-4 mt-6 w-full" onClick={onDone}>
+      <GlassButton tint={0} size="lg" className="sticky bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] mt-4 w-full" onClick={onDone}>
         Đã hiểu, tiếp tục
       </GlassButton>
     </div>

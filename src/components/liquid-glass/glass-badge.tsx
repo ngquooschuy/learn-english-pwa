@@ -198,7 +198,9 @@ export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, class
       view.dirty = true
       engine.wake()
     }
-    const io = new IntersectionObserver(([entry]) => {
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1]
+      if (!entry) return
       view.visible = entry.isIntersecting
       dirty()
     })

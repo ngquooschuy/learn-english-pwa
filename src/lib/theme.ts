@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { flushSync } from 'react-dom'
+import { flushGlassRuntime } from '@/components/liquid-glass/controls/glass/runtime'
+import { getGlassEngine } from '@/components/liquid-glass/engine'
 import { sweepFrom, sweepPage } from '@/components/liquid-glass/glass-sweep'
 import { useApp, type Theme } from './store'
 
@@ -79,6 +81,9 @@ function tryTurn(since: number) {
     applyTheme(next)
     // Cập nhật cài đặt ngay trong lượt chuyển, để giao diện mới đã sẵn sàng phía sau dải sáng
     flushSync(() => useApp.getState().updateSettings({ theme: next }))
+    // Vẽ lại toàn bộ nút kính và công tắc ngay trước khi View Transition / làn sóng chụp khung hình mới
+    getGlassEngine()?.flush()
+    flushGlassRuntime()
   }
   // Nút có thể đã rời trang (người dùng chuyển tab trong lúc chờ): khi đó cho làn sóng đi từ mép trên giữa màn hình
   const from = p.control.isConnected ? p.control : document.body

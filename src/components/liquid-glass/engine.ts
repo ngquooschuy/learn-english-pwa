@@ -295,6 +295,8 @@ export type GlassEngine = {
   lit: (view: GlassView) => boolean
   /** Any CSS colour (oklch, var(), color-mix…) → 0..1 RGBA. */
   resolveColor: (css: string) => Rgba
+  /** Re-read colours/backdrop and repaint every visible glass view synchronously (e.g. inside a View Transition theme swap). */
+  flush: () => void
 }
 
 /** Damped spring. `omega` = speed (rad/s), `zeta` = damping ratio (< 1 bounces). Returns true while moving. */
@@ -1981,6 +1983,7 @@ function createEngine(): GlassEngine | null {
   /** Something on the page moved or was lit on the last frame, or so far on this one. */
   let busy = false
   let ranLast = false
+  let flushing = false
   // What a lens without layers samples (and ignores): a texture unit is never left empty.
   const blank = { back: texture(true), front: texture(false) }
   // (The frost's picture has a texture unit of its own, never left empty either.)
@@ -2766,10 +2769,10 @@ function createEngine(): GlassEngine | null {
       if (a.due && a.w && v.around === 'moving' && !f.live) {
         // What surrounds it is still changing (see `around` on GlassView): the picture it has is
         // kept until that rests, and the one who said so says when.
-      } else if (a.due && a.w && busy && !f.live && now - a.at < AROUND_WAIT) {
+      } else if (!flushing && a.due && a.w && busy && !f.live && now - a.at < AROUND_WAIT) {
         // It waits for all to be still (see AROUND_WAIT): the picture it has is kept meanwhile.
         a.busy = true
-      } else if (a.due && a.w && now - a.at < AROUND_EVERY) {
+      } else if (!flushing && a.due && a.w && now - a.at < AROUND_EVERY) {
         if (!a.timer)
           a.timer = window.setTimeout(
             () => {
@@ -2797,7 +2800,7 @@ function createEngine(): GlassEngine | null {
         // goes on from what it shows on this frame. `live` glass takes one picture after another,
         // and goes from each to the next at an even pace, in the time between two.
         if (a.since && now - a.since >= a.over) settle(a)
-        const over = Math.max(0, f.live ? Math.min(MIRROR.fade, AROUND_EVERY) : MIRROR.fade)
+        const over = flushing ? 0 : Math.max(0, f.live ? Math.min(MIRROR.fade, AROUND_EVERY) : MIRROR.fade)
         const same = a.pic.tex !== null && a.w === aw && a.h === ah && a.reach === reach
         const glanced = over > 0 ? glanceOf(around.canvas) : null
         if (same && glanced && a.glance && unlike(glanced, a.glance) && mixerOf()) {
@@ -2808,6 +2811,7 @@ function createEngine(): GlassEngine | null {
           a.dx = ((m.left - a.left) * AROUND_SCALE) / aw
           a.dy = (-(m.top - a.top) * AROUND_SCALE) / ah
         } else if (!same) a.since = 0
+        if (flushing) a.since = 0
         a.glance = glanced
         a.w = aw
         a.h = ah
@@ -3204,7 +3208,22 @@ function createEngine(): GlassEngine | null {
     if (!raf && !dead) raf = requestAnimationFrame(frame)
   }
   const invalidateAll = () => {
-    for (const v of views) v.dirty = true
+    for (const v of views) {
+      v.dirty = true
+      v.repaint = true
+      const host = hostOf(v)
+      if (host?.isConnected) {
+        const r = host.getBoundingClientRect()
+        if (r.width > 0 && r.height > 0) {
+          v.visible = r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth
+        }
+      }
+    }
+    for (const a of mirrored.values()) {
+      a.due = true
+      a.at = 0
+      a.since = 0
+    }
     wake()
   }
 
@@ -3473,11 +3492,13 @@ function createEngine(): GlassEngine | null {
     true,
   )
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
-  new MutationObserver(invalidateAll).observe(document.documentElement, {
+  const moRoot = new MutationObserver(invalidateAll)
+  moRoot.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class', 'data-theme', 'style'],
   })
-  new MutationObserver(invalidateAll).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
+  const moBody = new MutationObserver(invalidateAll)
+  moBody.observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidateAll)
   // A radial bend scales with the viewport.
   window.addEventListener('resize', invalidateAll, { passive: true })
@@ -3554,6 +3575,45 @@ function createEngine(): GlassEngine | null {
       return () => void drivers.delete(step)
     },
     resolveColor,
+    flush: () => {
+      if (dead) return
+      moRoot.takeRecords()
+      moBody.takeRecords()
+      flushing = true
+      try {
+        for (const a of mirrored.values()) {
+          a.due = true
+          a.busy = false
+          a.at = 0
+          a.since = 0
+        }
+        const melting = COHESION.on
+        const due: { v: GlassView; refresh: boolean; repaint: boolean; kept: boolean; lightOnly: boolean }[] = []
+        for (const v of views) {
+          v.dirty = true
+          const host = hostOf(v)
+          if (!host || !host.isConnected) continue
+          const r = host.getBoundingClientRect()
+          if (r.width <= 0 || r.height <= 0) continue
+          v.visible = r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth
+          v.dirty = false
+          v.repaint = false
+          const melts = melting && v.button === true
+          if (melts) due.push({ v, refresh: true, repaint: true, kept: false, lightOnly: false })
+          else draw(v, true, true, undefined, false, false)
+        }
+        if (melting && due.length) {
+          const lensOf = new Map<GlassView, GlassLens | null>()
+          for (const d of due) lensOf.set(d.v, d.v.lens(true))
+          const { changed } = cohere(lensOf)
+          for (const d of due) draw(d.v, true, true, lensOf.get(d.v), false, false)
+          for (const v of changed) if (v.visible && !due.some((d) => d.v === v)) draw(v, true, true, lensOf.get(v), false, false)
+        }
+        pictured.length = 0
+      } finally {
+        flushing = false
+      }
+    },
   }
 }
 
