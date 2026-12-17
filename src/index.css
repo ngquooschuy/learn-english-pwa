@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+/* Dark mode theo class `dark` trên <html> (người dùng tự chọn trong Cài đặt), không theo hệ điều hành.
+   Liquid Glass cũng đọc class này (Switch/Slider) và `color-scheme` (engine kính). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Be Vietnam Pro cho toàn app (nạp trong main.tsx); các font sau chỉ dùng khi font chưa tải xong */
+  --font-sans: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --animate-pop: pop 0.25s ease-out;
+  --animate-slide-up: slide-up 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+@keyframes pop {
+  0% { transform: scale(0.97); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes slide-up {
+  0% { transform: translateY(100%); }
+  100% { transform: translateY(0); }
+}
+
+html,
+body {
+  /* Canvas của kính (vd. GlassInput rộng hơn ô nhập 44px mỗi bên, chừa chỗ cho giọt nước và hiệu ứng rung)
+     có thể thò ra mép phải màn hình; nếu không cắt, điện thoại sẽ thu nhỏ trang cho vừa. */
+  overflow-x: clip;
+}
+html {
+  -webkit-tap-highlight-color: transparent;
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+body {
+  @apply bg-indigo-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  overscroll-behavior-y: none;
+}
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}

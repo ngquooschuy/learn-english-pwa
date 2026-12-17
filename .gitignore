@@ -1,0 +1,8 @@
+node_modules
+dist
+*.log
+.image-cache
+
+# Nội dung của halaenglish.com: không đưa lên repo công khai, tạo lại bằng npm run images / npm run data
+public/data/
+public/img/
